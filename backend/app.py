@@ -192,7 +192,8 @@ def add_transaction():
             "risk_level": result["risk_level"],
             "action": result["action"],
             "status": status,
-            "reasons": result["reasons"]
+            "reasons": result["reasons"],
+            "ml_analysis": result["ml_analysis"]
         }), 201
 
     except (ValueError, TypeError):
