@@ -1,5 +1,6 @@
 
 from datetime import datetime, timedelta
+from models.ml_detector import detect_anomaly
 
 
 def analyze_transaction(amount, sender_id, receiver_id, connection):
@@ -7,28 +8,31 @@ def analyze_transaction(amount, sender_id, receiver_id, connection):
     risk_score = 0
     reasons = []
 
+    now = datetime.now()
+
+    cursor = connection.cursor()
+
     # Rule 1: Check transaction amount
     if amount > 10000:
         risk_score += 40
         reasons.append("Unusually large transaction amount")
 
     # Rule 2: Check whether recipient is new
-    cursor = connection.cursor()
-
     cursor.execute("""
         SELECT COUNT(*) FROM transactions
         WHERE sender_id = ? AND receiver_id = ?
     """, (sender_id, receiver_id))
 
     recipient_count = cursor.fetchone()[0]
+    new_recipient = int(recipient_count == 0)
 
-    if recipient_count == 0:
+    if new_recipient:
         risk_score += 30
         reasons.append("First transaction to this recipient")
 
     # Rule 3: Check transaction frequency
     five_minutes_ago = (
-        datetime.now() - timedelta(minutes=5)
+        now - timedelta(minutes=5)
     ).isoformat()
 
     cursor.execute("""
@@ -43,7 +47,22 @@ def analyze_transaction(amount, sender_id, receiver_id, connection):
         risk_score += 30
         reasons.append("Frequent transactions detected")
 
-    # Determine risk level
+    # Rule 4: Isolation Forest anomaly detection
+    ml_result = detect_anomaly(
+        amount,
+        now.hour,
+        transaction_count,
+        new_recipient
+    )
+
+    if ml_result["is_anomaly"]:
+        risk_score += 30
+        reasons.append("AI detected an unusual transaction pattern")
+
+    # Keep risk score between 0 and 100
+    risk_score = min(risk_score, 100)
+
+    # Determine final risk level
     if risk_score >= 60:
         risk_level = "High"
         action = "FLAG_FOR_REVIEW"
@@ -60,5 +79,6 @@ def analyze_transaction(amount, sender_id, receiver_id, connection):
         "risk_score": risk_score,
         "risk_level": risk_level,
         "action": action,
-        "reasons": reasons
+        "reasons": reasons,
+        "ml_analysis": ml_result
     }
