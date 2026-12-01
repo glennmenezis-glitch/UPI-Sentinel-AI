@@ -1,6 +1,28 @@
 import "./App.css";
+import { useEffect, useState } from "react";
+import { getDashboard, getTransactions } from "./api";
 
 function App() {
+  const [dashboard, setDashboard] = useState({
+    total_transactions: 0,
+    high_risk: 0,
+    medium_risk: 0,
+    low_risk: 0,
+    total_alerts: 0,
+  });
+
+  const [transactions, setTransactions] = useState<any[]>([]);
+
+  useEffect(() => {
+    getDashboard()
+      .then((data) => setDashboard(data))
+      .catch((error) => console.error("Dashboard error:", error));
+
+    getTransactions()
+      .then((data) => setTransactions(data))
+      .catch((error) => console.error("Transaction error:", error));
+  }, []);
+
   return (
     <div className="app">
       <aside className="sidebar">
@@ -36,25 +58,25 @@ function App() {
         <section className="stats-grid">
           <div className="stat-card">
             <p>Total Transactions</p>
-            <h2>1,284</h2>
+            <h2>{dashboard.total_transactions}</h2>
             <small>All monitored transactions</small>
           </div>
 
           <div className="stat-card">
             <p>High Risk</p>
-            <h2 className="red">24</h2>
+            <h2 className="red">{dashboard.high_risk}</h2>
             <small>Requires investigation</small>
           </div>
 
           <div className="stat-card">
             <p>Medium Risk</p>
-            <h2 className="yellow">58</h2>
+            <h2 className="yellow">{dashboard.medium_risk}</h2>
             <small>Confirmation required</small>
           </div>
 
           <div className="stat-card">
             <p>Low Risk</p>
-            <h2 className="green">1,202</h2>
+            <h2 className="green">{dashboard.low_risk}</h2>
             <small>Normal activity</small>
           </div>
         </section>
@@ -64,32 +86,22 @@ function App() {
             <h2>Recent Transactions</h2>
             <p>Latest monitored payment activity</p>
 
-            <div className="transaction">
-              <div>
-                <strong>TXN001</strong>
-                <small>USER001 → USER002</small>
-              </div>
-              <strong>₹1,500</strong>
-              <span className="risk low">Low</span>
-            </div>
+            {transactions.slice(0, 5).map((txn) => (
+              <div className="transaction" key={txn.id}>
+                <div>
+                  <strong>{txn.transaction_id}</strong>
+                  <small>
+                    {txn.sender_id} → {txn.receiver_id}
+                  </small>
+                </div>
 
-            <div className="transaction">
-              <div>
-                <strong>TXN002</strong>
-                <small>USER003 → USER004</small>
-              </div>
-              <strong>₹25,000</strong>
-              <span className="risk high">High</span>
-            </div>
+                <strong>₹{Number(txn.amount).toLocaleString("en-IN")}</strong>
 
-            <div className="transaction">
-              <div>
-                <strong>TXN003</strong>
-                <small>USER005 → USER006</small>
+                <span className={`risk ${txn.risk_level.toLowerCase()}`}>
+                  {txn.risk_level}
+                </span>
               </div>
-              <strong>₹8,000</strong>
-              <span className="risk medium">Medium</span>
-            </div>
+            ))}
           </div>
 
           <div className="panel">
@@ -113,7 +125,7 @@ function App() {
           </div>
         </section>
 
-        <p className="demo-note">Demonstration dashboard · Sample data only</p>
+        <p className="demo-note">UPI Sentinel AI · Live backend data</p>
       </main>
     </div>
   );
