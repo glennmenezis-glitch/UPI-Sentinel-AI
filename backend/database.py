@@ -31,9 +31,21 @@ def init_db():
             transaction_time TEXT,
             risk_score REAL DEFAULT 0,
             risk_level TEXT DEFAULT 'Low',
-            status TEXT DEFAULT 'Pending'
+            status TEXT DEFAULT 'Pending',
+            investigation_status TEXT DEFAULT 'Pending'
         )
     """)
+
+    # Add investigation_status to existing databases if missing
+    cursor.execute("PRAGMA table_info(transactions)")
+    columns = [column["name"] for column in cursor.fetchall()]
+
+    if "investigation_status" not in columns:
+        cursor.execute("""
+            ALTER TABLE transactions
+            ADD COLUMN investigation_status TEXT DEFAULT 'Pending'
+        """)
+
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS alerts (
