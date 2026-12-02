@@ -1,6 +1,13 @@
 import "./App.css";
 import { useEffect, useState } from "react";
-import { getDashboard, getTransactions, getAlerts, getNetwork } from "./api";
+import {
+  getDashboard,
+  getTransactions,
+  getAlerts,
+  getNetwork,
+  getInvestigations,
+  updateInvestigation,
+} from "./api";
 
 function App() {
   const [dashboard, setDashboard] = useState({
@@ -13,6 +20,7 @@ function App() {
 
   const [transactions, setTransactions] = useState<any[]>([]);
   const [alerts, setAlerts] = useState<any[]>([]);
+  const [investigations, setInvestigations] = useState<any[]>([]);
   const [network, setNetwork] = useState<any>({
     total_accounts: 0,
     total_connections: 0,
@@ -36,6 +44,10 @@ function App() {
     getNetwork()
       .then((data) => setNetwork(data))
       .catch((error) => console.error("Network error:", error));
+
+    getInvestigations()
+      .then((data) => setInvestigations(data))
+      .catch((error) => console.error("Investigation error:", error));
   }, []);
 
   return (
@@ -227,6 +239,58 @@ function App() {
                 </div>
 
                 <span className="risk high">Suspicious</span>
+              </div>
+            ))
+          )}
+        </section>
+
+        <section className="panel">
+          <h2>Transaction Investigations</h2>
+          <p>Review suspicious transactions and manage investigation status</p>
+
+          {investigations.length === 0 ? (
+            <p>No investigations available.</p>
+          ) : (
+            investigations.map((txn) => (
+              <div className="transaction" key={txn.transaction_id}>
+                <div>
+                  <strong>{txn.transaction_id}</strong>
+                  <small>
+                    {txn.sender_id} → {txn.receiver_id}
+                  </small>
+                  <small>
+                    Amount: ₹{Number(txn.amount).toLocaleString("en-IN")}
+                  </small>
+                  <small>Risk Score: {txn.risk_score}/100</small>
+                </div>
+
+                <span className={`risk ${txn.risk_level.toLowerCase()}`}>
+                  {txn.risk_level}
+                </span>
+
+                <select
+                  value={txn.investigation_status}
+                  onChange={async (event) => {
+                    try {
+                      await updateInvestigation(
+                        txn.transaction_id,
+                        event.target.value,
+                      );
+
+                      const updated = await getInvestigations();
+                      setInvestigations(updated);
+                    } catch (error) {
+                      console.error("Investigation update error:", error);
+                      alert("Failed to update investigation status");
+                    }
+                  }}
+                >
+                  <option value="Pending">Pending</option>
+                  <option value="Under Investigation">
+                    Under Investigation
+                  </option>
+                  <option value="Resolved">Resolved</option>
+                </select>
               </div>
             ))
           )}

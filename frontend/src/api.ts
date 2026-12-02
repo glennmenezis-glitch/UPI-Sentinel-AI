@@ -40,3 +40,38 @@ export async function getNetwork() {
 
   return response.json()
 }
+
+export async function getInvestigations() {
+  const response = await fetch(`${API_BASE_URL}/api/investigations`)
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch investigations')
+  }
+
+  return response.json()
+}
+
+
+export async function updateInvestigation(
+  transactionId: string,
+  investigationStatus: string
+) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/investigations/${transactionId}`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        investigation_status: investigationStatus,
+      }),
+    }
+  )
+
+  if (!response.ok) {
+    throw new Error('Failed to update investigation')
+  }
+
+  return response.json()
+}
