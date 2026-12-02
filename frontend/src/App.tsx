@@ -1,6 +1,6 @@
 import "./App.css";
 import { useEffect, useState } from "react";
-import { getDashboard, getTransactions } from "./api";
+import { getDashboard, getTransactions, getAlerts } from "./api";
 
 function App() {
   const [dashboard, setDashboard] = useState({
@@ -12,6 +12,7 @@ function App() {
   });
 
   const [transactions, setTransactions] = useState<any[]>([]);
+  const [alerts, setAlerts] = useState<any[]>([]);
 
   useEffect(() => {
     getDashboard()
@@ -21,6 +22,11 @@ function App() {
     getTransactions()
       .then((data) => setTransactions(data))
       .catch((error) => console.error("Transaction error:", error));
+
+    getAlerts()
+      .then((data) => setAlerts(data))
+      .catch((error) => console.error("Alerts error:", error));
+
   }, []);
 
   return (
@@ -124,6 +130,32 @@ function App() {
             </div>
           </div>
         </section>
+
+
+<section className="panel alerts-panel">
+  <h2>Fraud Alerts</h2>
+  <p>Suspicious transactions detected by UPI Sentinel AI</p>
+
+  {alerts.length === 0 ? (
+    <p>No fraud alerts detected.</p>
+  ) : (
+    alerts.slice(0, 5).map((alert) => (
+      <div className="transaction" key={alert.id}>
+        <div>
+          <strong>{alert.transaction_id}</strong>
+          <small>{alert.message}</small>
+        </div>
+
+        <span className={`risk ${alert.risk_level.toLowerCase()}`}>
+          {alert.risk_level}
+        </span>
+
+        <small>{alert.created_at}</small>
+      </div>
+    ))
+  )}
+</section>
+
 
         <p className="demo-note">UPI Sentinel AI · Live backend data</p>
       </main>
