@@ -183,6 +183,34 @@ def add_transaction():
                 ", ".join(result["reasons"])
             ))
 
+        # Check for suspicious network patterns
+        network_result = analyze_network(connection)
+
+        for account in network_result["suspicious_accounts"]:
+
+            message = (
+                f"Network alert: {account['account']} - "
+                f"{account['reason']}"
+            )
+
+            cursor.execute("""
+                SELECT COUNT(*) FROM alerts
+                WHERE message = ?
+            """, (message,))
+
+            alert_exists = cursor.fetchone()[0]
+
+            if not alert_exists:
+                cursor.execute("""
+                    INSERT INTO alerts
+                    (transaction_id, risk_level, message)
+                    VALUES (?, ?, ?)
+                """, (
+                    str(data["transaction_id"]),
+                    "Medium",
+                    message
+                ))
+
         connection.commit()
 
         return jsonify({
