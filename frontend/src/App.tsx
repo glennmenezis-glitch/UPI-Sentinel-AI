@@ -1,6 +1,6 @@
 import "./App.css";
 import { useEffect, useState } from "react";
-import { getDashboard, getTransactions, getAlerts } from "./api";
+import { getDashboard, getTransactions, getAlerts, getNetwork } from "./api";
 
 function App() {
   const [dashboard, setDashboard] = useState({
@@ -13,6 +13,12 @@ function App() {
 
   const [transactions, setTransactions] = useState<any[]>([]);
   const [alerts, setAlerts] = useState<any[]>([]);
+  const [network, setNetwork] = useState<any>({
+    total_accounts: 0,
+    total_connections: 0,
+    suspicious_accounts: [],
+    suspicious_cycles: [],
+  });
 
   useEffect(() => {
     getDashboard()
@@ -27,6 +33,9 @@ function App() {
       .then((data) => setAlerts(data))
       .catch((error) => console.error("Alerts error:", error));
 
+    getNetwork()
+      .then((data) => setNetwork(data))
+      .catch((error) => console.error("Network error:", error));
   }, []);
 
   return (
@@ -131,31 +140,97 @@ function App() {
           </div>
         </section>
 
+        <section className="panel alerts-panel">
+          <h2>Fraud Alerts</h2>
+          <p>Suspicious transactions detected by UPI Sentinel AI</p>
 
-<section className="panel alerts-panel">
-  <h2>Fraud Alerts</h2>
-  <p>Suspicious transactions detected by UPI Sentinel AI</p>
+          {alerts.length === 0 ? (
+            <p>No fraud alerts detected.</p>
+          ) : (
+            alerts.slice(0, 5).map((alert) => (
+              <div className="transaction" key={alert.id}>
+                <div>
+                  <strong>{alert.transaction_id}</strong>
+                  <small>{alert.message}</small>
+                </div>
 
-  {alerts.length === 0 ? (
-    <p>No fraud alerts detected.</p>
-  ) : (
-    alerts.slice(0, 5).map((alert) => (
-      <div className="transaction" key={alert.id}>
-        <div>
-          <strong>{alert.transaction_id}</strong>
-          <small>{alert.message}</small>
-        </div>
+                <span className={`risk ${alert.risk_level.toLowerCase()}`}>
+                  {alert.risk_level}
+                </span>
 
-        <span className={`risk ${alert.risk_level.toLowerCase()}`}>
-          {alert.risk_level}
-        </span>
+                <small>{alert.created_at}</small>
+              </div>
+            ))
+          )}
+        </section>
 
-        <small>{alert.created_at}</small>
-      </div>
-    ))
-  )}
-</section>
+        <section className="stats-grid">
+          <div className="stat-card">
+            <p>Total Accounts</p>
+            <h2>{network.total_accounts}</h2>
+            <small>Accounts involved in transactions</small>
+          </div>
 
+          <div className="stat-card">
+            <p>Total Connections</p>
+            <h2>{network.total_connections}</h2>
+            <small>Transaction relationships</small>
+          </div>
+
+          <div className="stat-card">
+            <p>Suspicious Accounts</p>
+            <h2 className="red">{network.suspicious_accounts.length}</h2>
+            <small>Accounts requiring attention</small>
+          </div>
+
+          <div className="stat-card">
+            <p>Suspicious Cycles</p>
+            <h2 className="yellow">{network.suspicious_cycles.length}</h2>
+            <small>Circular transaction patterns</small>
+          </div>
+        </section>
+
+        <section className="panel">
+          <h2>Suspicious Accounts</h2>
+          <p>Accounts receiving transactions from multiple sources</p>
+
+          {network.suspicious_accounts.length === 0 ? (
+            <p>No suspicious accounts detected.</p>
+          ) : (
+            network.suspicious_accounts.map((account: any, index: number) => (
+              <div className="transaction" key={index}>
+                <div>
+                  <strong>{account.account}</strong>
+                  <small>{account.reason}</small>
+                </div>
+
+                <span className="risk high">
+                  {account.incoming_connections} Connections
+                </span>
+              </div>
+            ))
+          )}
+        </section>
+
+        <section className="panel">
+          <h2>Circular Transactions</h2>
+          <p>Detected circular money-transfer patterns</p>
+
+          {network.suspicious_cycles.length === 0 ? (
+            <p>No circular transactions detected.</p>
+          ) : (
+            network.suspicious_cycles.map((cycle: string[], index: number) => (
+              <div className="transaction" key={index}>
+                <div>
+                  <strong>Cycle {index + 1}</strong>
+                  <small>{cycle.join(" → ")}</small>
+                </div>
+
+                <span className="risk high">Suspicious</span>
+              </div>
+            ))
+          )}
+        </section>
 
         <p className="demo-note">UPI Sentinel AI · Live backend data</p>
       </main>

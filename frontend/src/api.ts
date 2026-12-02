@@ -30,3 +30,13 @@ export async function getAlerts() {
 
   return response.json()
 }
+
+export async function getNetwork() {
+  const response = await fetch(`${API_BASE_URL}/api/network`)
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch network data')
+  }
+
+  return response.json()
+}
