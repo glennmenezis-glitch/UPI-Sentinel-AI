@@ -7,6 +7,7 @@ from models.fraud_detector import analyze_transaction
 from models.network_analyzer import analyze_network
 import sqlite3
 import json
+from models.evaluate_ml_model import evaluate_model
 
 app = Flask(__name__)
 CORS(app)
@@ -26,7 +27,17 @@ def health_check():
     return jsonify({"status": "healthy"})
 
 
+@app.route("/api/ml-evaluation", methods=["GET"])
+def get_ml_evaluation():
+    try:
+        results = evaluate_model()
+        return jsonify(results)
 
+    except Exception as error:
+        return jsonify({
+            "error": "ML evaluation failed",
+            "details": str(error)
+        }), 500
 
 
 

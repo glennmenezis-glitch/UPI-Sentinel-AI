@@ -8,6 +8,7 @@ import FraudAlerts from "./pages/FraudAlerts";
 import NetworkAnalysis from "./pages/NetworkAnalysis";
 import Investigations from "./pages/Investigations";
 import TransactionSimulator from "./pages/TransactionSimulator";
+import MLEvaluation from "./pages/MLEvaluation";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
           <Route path="network" element={<NetworkAnalysis />} />
           <Route path="investigations" element={<Investigations />} />
           <Route path="simulator" element={<TransactionSimulator />} />
+          <Route path="ml-evaluation" element={<MLEvaluation />} />
         </Route>
       </Routes>
     </BrowserRouter>

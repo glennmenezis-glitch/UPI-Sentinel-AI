@@ -11,6 +11,7 @@ function MainLayout() {
     "/network": "Network Analysis",
     "/investigations": "Investigations",
     "/simulator": "Transaction Simulator",
+    "/ml-evaluation": "ML Model Evaluation",
   };
 
   const currentTitle = pageTitles[location.pathname] || "UPI Sentinel AI";
@@ -29,6 +30,7 @@ function MainLayout() {
           <NavLink to="/network">Network Analysis</NavLink>
           <NavLink to="/investigations">Investigations</NavLink>
           <NavLink to="/simulator">Transaction Simulator</NavLink>
+          <NavLink to="/ml-evaluation">ML Model Evaluation</NavLink>
         </nav>
 
         <div className="sidebar-bottom">

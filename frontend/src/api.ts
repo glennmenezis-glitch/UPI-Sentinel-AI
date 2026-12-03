@@ -99,3 +99,15 @@ export async function createTransaction(transaction: {
 
   return data;
 }
+
+
+export async function getMLEvaluation() {
+  const response = await fetch(`${API_BASE_URL}/api/ml-evaluation`)
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch ML evaluation data')
+  }
+
+  return response.json()
+}
+
