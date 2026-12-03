@@ -397,3 +397,39 @@ body {
 }
 
 
+/* Transaction History Filters */
+.transaction-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.transaction-filters input,
+.transaction-filters select {
+  width: 100%;
+  padding: 12px 14px;
+  background: #0b1120;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  color: #e5e7eb;
+  font-size: 14px;
+  outline: none;
+}
+
+.transaction-filters input:focus,
+.transaction-filters select:focus {
+  border-color: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.12);
+}
+
+.transaction-filters input::placeholder {
+  color: #64748b;
+}
+
+@media (max-width: 650px) {
+  .transaction-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
