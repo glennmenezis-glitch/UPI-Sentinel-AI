@@ -167,6 +167,7 @@ function App() {
           highRisk={dashboard.high_risk}
           mediumRisk={dashboard.medium_risk}
           lowRisk={dashboard.low_risk}
+          transactions={transactions}
         />
 
         <section className="stats-grid">
