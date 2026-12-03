@@ -433,3 +433,13 @@ body {
   }
 }
 
+/* Clickable Transaction Rows */
+.clickable-transaction {
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.clickable-transaction:hover {
+  background-color: #1e293b;
+  transform: translateX(4px);
+}

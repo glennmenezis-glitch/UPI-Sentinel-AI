@@ -6,6 +6,7 @@ from datetime import datetime
 from models.fraud_detector import analyze_transaction
 from models.network_analyzer import analyze_network
 import sqlite3
+import json
 
 app = Flask(__name__)
 CORS(app)
@@ -28,6 +29,7 @@ def health_check():
 
 
 
+
 @app.route("/api/transactions", methods=["GET"])
 def get_transactions():
     connection = get_connection()
@@ -37,10 +39,18 @@ def get_transactions():
 
     transactions = [dict(row) for row in cursor.fetchall()]
 
+    # Convert detection reasons from JSON text into a Python list
+    for transaction in transactions:
+        try:
+            transaction["detection_reasons"] = json.loads(
+                transaction.get("detection_reasons") or "[]"
+            )
+        except (json.JSONDecodeError, TypeError):
+            transaction["detection_reasons"] = []
+
     connection.close()
 
     return jsonify(transactions)
-
 
 
 
@@ -232,8 +242,9 @@ def add_transaction():
         cursor.execute("""
             INSERT INTO transactions
             (transaction_id, sender_id, receiver_id, amount,
-             transaction_time, risk_score, risk_level, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            transaction_time, risk_score, risk_level, status,
+            detection_reasons, ml_anomaly, ml_anomaly_score)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             str(data["transaction_id"]),
             str(data["sender_id"]),
@@ -242,7 +253,10 @@ def add_transaction():
             datetime.now().isoformat(),
             result["risk_score"],
             result["risk_level"],
-            status
+            status,
+            json.dumps(result["reasons"]),
+            int(result["ml_analysis"]["is_anomaly"]),
+            result["ml_analysis"]["anomaly_score"]
         ))
 
         if result["risk_level"] in ["Medium", "High"]:

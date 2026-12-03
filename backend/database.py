@@ -46,6 +46,24 @@ def init_db():
             ADD COLUMN investigation_status TEXT DEFAULT 'Pending'
         """)
 
+    if "detection_reasons" not in columns:
+        cursor.execute("""
+            ALTER TABLE transactions
+            ADD COLUMN detection_reasons TEXT DEFAULT '[]'
+        """)
+
+    if "ml_anomaly" not in columns:
+        cursor.execute("""
+            ALTER TABLE transactions
+            ADD COLUMN ml_anomaly INTEGER DEFAULT 0
+        """)
+
+    if "ml_anomaly_score" not in columns:
+        cursor.execute("""
+            ALTER TABLE transactions
+            ADD COLUMN ml_anomaly_score REAL DEFAULT 0
+        """)
+
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS alerts (

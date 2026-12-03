@@ -79,6 +79,7 @@ function App() {
 
   const [transactions, setTransactions] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedTransaction, setSelectedTransaction] = useState<any>(null);
   const [riskFilter, setRiskFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
   const [alerts, setAlerts] = useState<any[]>([]);
@@ -191,7 +192,11 @@ function App() {
             <p>Latest monitored payment activity</p>
 
             {transactions.slice(0, 5).map((txn) => (
-              <div className="transaction" key={txn.id}>
+              <div
+                className="transaction clickable-transaction"
+                key={txn.id}
+                onClick={() => setSelectedTransaction(txn)}
+              >
                 <div>
                   <strong>{txn.transaction_id}</strong>
                   <small>
@@ -362,7 +367,11 @@ function App() {
             <p>No matching transactions found.</p>
           ) : (
             filteredTransactions.map((txn) => (
-              <div className="transaction" key={txn.id}>
+              <div
+                className="transaction clickable-transaction"
+                key={txn.id}
+                onClick={() => setSelectedTransaction(txn)}
+              >
                 <div>
                   <strong>{txn.transaction_id}</strong>
                   <small>
@@ -535,6 +544,106 @@ function App() {
             </div>
           )}
         </section>
+
+        {selectedTransaction && (
+          <section className="panel">
+            <h2>Transaction Details</h2>
+
+            <p>
+              Transaction ID:{" "}
+              <strong>{selectedTransaction.transaction_id}</strong>
+            </p>
+
+            <p>
+              Sender: <strong>{selectedTransaction.sender_id}</strong>
+            </p>
+
+            <p>
+              Receiver: <strong>{selectedTransaction.receiver_id}</strong>
+            </p>
+
+            <p>
+              Amount:{" "}
+              <strong>
+                ₹{Number(selectedTransaction.amount).toLocaleString("en-IN")}
+              </strong>
+            </p>
+
+            <p>
+              Transaction Time:{" "}
+              <strong>{selectedTransaction.transaction_time}</strong>
+            </p>
+
+            <hr />
+
+            <h3>AI Risk Analysis</h3>
+
+            <p>
+              Risk Score: <strong>{selectedTransaction.risk_score}/100</strong>
+            </p>
+
+            <p>
+              Risk Level: <strong>{selectedTransaction.risk_level}</strong>
+            </p>
+
+            <h3>Fraud Detection Reasons</h3>
+
+            {selectedTransaction.detection_reasons?.length > 0 ? (
+              <ul>
+                {selectedTransaction.detection_reasons.map(
+                  (reason: string, index: number) => (
+                    <li key={index}>{reason}</li>
+                  ),
+                )}
+              </ul>
+            ) : (
+              <p>No specific detection reasons recorded.</p>
+            )}
+
+            <hr />
+
+            <h3>Machine Learning Analysis</h3>
+
+            <p>
+              Anomaly Detected:{" "}
+              <strong>{selectedTransaction.ml_anomaly ? "Yes" : "No"}</strong>
+            </p>
+
+            <p>
+              ML Anomaly Score:{" "}
+              <strong>{selectedTransaction.ml_anomaly_score}</strong>
+            </p>
+
+            <h3>Recommended Action</h3>
+
+            <p>
+              <strong>
+                {selectedTransaction.risk_level === "High"
+                  ? "FLAG_FOR_REVIEW"
+                  : selectedTransaction.risk_level === "Medium"
+                    ? "REQUEST_CONFIRMATION"
+                    : "ALLOW_SIMULATION"}
+              </strong>
+            </p>
+
+            <hr />
+
+            <h3>Transaction Status</h3>
+
+            <p>
+              Payment Status: <strong>{selectedTransaction.status}</strong>
+            </p>
+
+            <p>
+              Investigation Status:{" "}
+              <strong>{selectedTransaction.investigation_status}</strong>
+            </p>
+
+            <button onClick={() => setSelectedTransaction(null)}>
+              Close Details
+            </button>
+          </section>
+        )}
 
         <p className="demo-note">UPI Sentinel AI · Live backend data</p>
       </main>
