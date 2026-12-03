@@ -443,3 +443,26 @@ body {
   background-color: #1e293b;
   transform: translateX(4px);
 }
+
+/* Investigation status message */
+.investigation-message {
+  color: #16a34a;
+  background: #dcfce7;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  margin: 12px 0;
+}
+
+/* Investigation status dropdown */
+.panel select {
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  cursor: pointer;
+}
+
+.panel select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

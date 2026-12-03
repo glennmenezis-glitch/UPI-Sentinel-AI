@@ -84,6 +84,8 @@ function App() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [alerts, setAlerts] = useState<any[]>([]);
   const [investigations, setInvestigations] = useState<any[]>([]);
+  const [updatingInvestigation, setUpdatingInvestigation] = useState("");
+  const [investigationMessage, setInvestigationMessage] = useState("");
   const [network, setNetwork] = useState<any>({
     total_accounts: 0,
     total_connections: 0,
@@ -395,6 +397,9 @@ function App() {
         <section className="panel">
           <h2>Transaction Investigations</h2>
           <p>Review suspicious transactions and manage investigation status</p>
+          {investigationMessage && (
+            <p className="investigation-message">{investigationMessage}</p>
+          )}
 
           {investigations.length === 0 ? (
             <p>No investigations available.</p>
@@ -418,18 +423,48 @@ function App() {
 
                 <select
                   value={txn.investigation_status}
+                  disabled={updatingInvestigation === txn.transaction_id}
                   onChange={async (event) => {
-                    try {
-                      await updateInvestigation(
-                        txn.transaction_id,
-                        event.target.value,
-                      );
+                    const newStatus = event.target.value;
 
-                      const updated = await getInvestigations();
-                      setInvestigations(updated);
+                    setUpdatingInvestigation(txn.transaction_id);
+                    setInvestigationMessage("");
+
+                    try {
+                      await updateInvestigation(txn.transaction_id, newStatus);
+
+                      const [updatedInvestigations, updatedTransactions] =
+                        await Promise.all([
+                          getInvestigations(),
+                          getTransactions(),
+                        ]);
+
+                      setInvestigations(updatedInvestigations);
+                      setTransactions(updatedTransactions);
+
+                      if (
+                        selectedTransaction?.transaction_id ===
+                        txn.transaction_id
+                      ) {
+                        const updatedTransaction = updatedTransactions.find(
+                          (item: any) =>
+                            item.transaction_id === txn.transaction_id,
+                        );
+
+                        setSelectedTransaction(updatedTransaction || null);
+                      }
+
+                      setInvestigationMessage(
+                        `${txn.transaction_id} status updated to ${newStatus}.`,
+                      );
                     } catch (error) {
                       console.error("Investigation update error:", error);
-                      alert("Failed to update investigation status");
+
+                      setInvestigationMessage(
+                        "Failed to update investigation status.",
+                      );
+                    } finally {
+                      setUpdatingInvestigation("");
                     }
                   }}
                 >
@@ -439,6 +474,9 @@ function App() {
                   </option>
                   <option value="Resolved">Resolved</option>
                 </select>
+                {updatingInvestigation === txn.transaction_id && (
+                  <small>Updating...</small>
+                )}
               </div>
             ))
           )}
