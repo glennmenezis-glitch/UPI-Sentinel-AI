@@ -586,9 +586,35 @@ function App() {
                 Risk Level: <strong>{simulationResult.risk_level}</strong>
               </p>
 
-              <p>
-                Recommended Action: <strong>{simulationResult.action}</strong>
-              </p>
+              <div className="response-decision">
+                <h3>Risk-Based Response Decision</h3>
+
+                {simulationResult.risk_level === "High" ? (
+                  <div className="response-high">
+                    <h4>🚨 FLAG FOR INVESTIGATION</h4>
+                    <p>
+                      High-risk transaction detected. Send it for manual
+                      investigation.
+                    </p>
+                  </div>
+                ) : simulationResult.risk_level === "Medium" ? (
+                  <div className="response-medium">
+                    <h4>⚠️ REQUEST CONFIRMATION</h4>
+                    <p>
+                      Ask for additional confirmation before approving the
+                      simulation.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="response-low">
+                    <h4>✅ ALLOW SIMULATION</h4>
+                    <p>
+                      Low-risk transaction. No suspicious activity requiring
+                      intervention.
+                    </p>
+                  </div>
+                )}
+              </div>
 
               <h4>Detection Reasons</h4>
 
