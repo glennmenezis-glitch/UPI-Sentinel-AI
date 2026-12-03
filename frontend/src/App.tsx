@@ -424,7 +424,9 @@ function App() {
           {simulationError && <p className="red">{simulationError}</p>}
 
           {simulationResult && (
-            <div className="simulation-result">
+            <div
+              className={`simulation-result ${simulationResult.risk_level.toLowerCase()}-result`}
+            >
               <h3>AI Analysis Result</h3>
 
               <p>

@@ -277,3 +277,123 @@ body {
     font-size: 13px;
   }
 }
+
+
+/* Transaction Simulator */
+.simulator-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.simulator-form input {
+  width: 100%;
+  padding: 14px 16px;
+  background: #0b1120;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  color: #e5e7eb;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.simulator-form input:focus {
+  border-color: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.12);
+}
+
+.simulator-form input::placeholder {
+  color: #64748b;
+}
+
+.simulator-form button {
+  grid-column: 1 / -1;
+  padding: 14px;
+  background: #059669;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.simulator-form button:hover {
+  background: #047857;
+}
+
+.simulator-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* AI Analysis Result */
+.simulation-result {
+  margin-top: 25px;
+  padding: 22px;
+  background: #0b1120;
+  border: 1px solid #263244;
+  border-radius: 10px;
+}
+
+.simulation-result h3 {
+  color: #34d399;
+  margin-bottom: 18px;
+  font-size: 18px;
+}
+
+.simulation-result p {
+  margin-bottom: 12px;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.simulation-result h4 {
+  margin: 20px 0 12px;
+  color: #e5e7eb;
+}
+
+/* Mobile layout */
+@media (max-width: 650px) {
+  .simulator-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Risk-based AI result highlighting */
+
+.simulation-result.low-result {
+  border: 1px solid #34d399;
+  box-shadow: inset 4px 0 0 #34d399;
+}
+
+.simulation-result.low-result h3 {
+  color: #34d399;
+}
+
+.simulation-result.medium-result {
+  border: 1px solid #facc15;
+  box-shadow: inset 4px 0 0 #facc15;
+}
+
+.simulation-result.medium-result h3 {
+  color: #facc15;
+}
+
+.simulation-result.high-result {
+  border: 1px solid #f87171;
+  box-shadow: inset 4px 0 0 #f87171;
+}
+
+.simulation-result.high-result h3 {
+  color: #f87171;
+}
+
+.simulation-result strong {
+  font-weight: 700;
+}
+
+
