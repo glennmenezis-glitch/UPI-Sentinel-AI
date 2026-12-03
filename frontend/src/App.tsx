@@ -1,4 +1,5 @@
 import "./App.css";
+import Charts from "./Charts";
 import { useEffect, useState } from "react";
 import {
   getDashboard,
@@ -161,6 +162,12 @@ function App() {
             System Online
           </div>
         </header>
+
+        <Charts
+          highRisk={dashboard.high_risk}
+          mediumRisk={dashboard.medium_risk}
+          lowRisk={dashboard.low_risk}
+        />
 
         <section className="stats-grid">
           <div className="stat-card">
