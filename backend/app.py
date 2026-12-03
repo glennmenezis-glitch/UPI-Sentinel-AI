@@ -187,7 +187,7 @@ def update_investigation(transaction_id):
         cursor.execute("""
             UPDATE transactions
             SET investigation_status = ?
-            WHERE transaction_id = ?
+            WHERE TRIM(transaction_id, char(9) || ' ') = ?
         """, (status, transaction_id))
 
         if cursor.rowcount == 0:
