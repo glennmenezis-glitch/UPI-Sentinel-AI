@@ -1,5 +1,6 @@
 import "./App.css";
 import Charts from "./Charts";
+import NetworkGraph from "./NetworkGraph";
 import { useEffect, useState } from "react";
 import {
   getDashboard,
@@ -314,6 +315,19 @@ function App() {
               </div>
             ))
           )}
+        </section>
+
+        <section className="panel">
+          <h2>Fraud Network Visualization</h2>
+          <p>
+            Visual representation of transaction connections between accounts.
+            Red nodes indicate suspicious accounts.
+          </p>
+
+          <NetworkGraph
+            transactions={transactions}
+            suspiciousAccounts={network.suspicious_accounts}
+          />
         </section>
 
         <section className="panel">
