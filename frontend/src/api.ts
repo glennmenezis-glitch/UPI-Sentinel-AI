@@ -75,3 +75,27 @@ export async function updateInvestigation(
 
   return response.json()
 }
+
+
+export async function createTransaction(transaction: {
+  transaction_id: string;
+  sender_id: string;
+  receiver_id: string;
+  amount: number;
+}) {
+  const response = await fetch(`${API_BASE_URL}/api/transactions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(transaction),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Failed to create transaction");
+  }
+
+  return data;
+}
