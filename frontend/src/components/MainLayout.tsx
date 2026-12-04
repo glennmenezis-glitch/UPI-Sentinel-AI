@@ -9,7 +9,6 @@ function MainLayout() {
     "/transactions": "Transactions",
     "/alerts": "Fraud Alerts",
     "/network": "Network Analysis",
-    "/investigations": "Investigations",
     "/simulator": "Transaction Simulator",
     "/ml-evaluation": "ML Model Evaluation",
   };
@@ -28,7 +27,6 @@ function MainLayout() {
           <NavLink to="/transactions">Transactions</NavLink>
           <NavLink to="/alerts">Fraud Alerts</NavLink>
           <NavLink to="/network">Network Analysis</NavLink>
-          <NavLink to="/investigations">Investigations</NavLink>
           <NavLink to="/simulator">Transaction Simulator</NavLink>
           <NavLink to="/ml-evaluation">ML Model Evaluation</NavLink>
         </nav>
