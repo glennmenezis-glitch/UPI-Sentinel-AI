@@ -1,4 +1,3 @@
-
 import joblib
 import numpy as np
 from pathlib import Path
@@ -9,13 +8,20 @@ model = joblib.load(MODEL_PATH)
 print("Loaded ML model:", MODEL_PATH.name)
 
 
-def detect_anomaly(amount, hour, transactions_last_5m, new_recipient):
+def detect_anomaly(
+    amount,
+    hour,
+    transactions_last_5m,
+    new_recipient,
+    amount_ratio
+):
 
     features = np.array([[
         amount,
         hour,
         transactions_last_5m,
-        new_recipient
+        new_recipient,
+        amount_ratio
     ]])
 
     prediction = model.predict(features)[0]

@@ -318,6 +318,7 @@ def add_transaction():
             "action": result["action"],
             "status": status,
             "reasons": result["reasons"],
+            "amount_analysis": result["amount_analysis"],
             "ml_analysis": result["ml_analysis"]
         }), 201
 

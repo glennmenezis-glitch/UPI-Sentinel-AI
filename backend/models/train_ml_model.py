@@ -18,6 +18,12 @@ hour_weights = np.array([
     7, 6, 5, 4, 3, 2
 ])
 
+amount_ratios = rng.lognormal(
+    mean=0,
+    sigma=0.35,
+    size=1000
+)
+
 hour_probabilities = hour_weights / hour_weights.sum()
 
 hours = rng.choice(
@@ -35,7 +41,8 @@ training_data = np.column_stack((
     amounts,
     hours,
     transactions_last_5m,
-    new_recipient
+    new_recipient,
+    amount_ratios
 ))
 
 # Create a pipeline with feature scaling

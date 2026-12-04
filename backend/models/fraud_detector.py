@@ -12,6 +12,20 @@ def analyze_transaction(amount, sender_id, receiver_id, connection):
 
     cursor = connection.cursor()
 
+    # Calculate sender's historical average transaction amount
+    cursor.execute("""
+        SELECT AVG(amount)
+        FROM transactions
+        WHERE sender_id = ?
+    """, (sender_id,))
+
+    average_amount = cursor.fetchone()[0]
+
+    if average_amount is None or average_amount <= 0:
+        amount_ratio = 1.0
+    else:
+        amount_ratio = amount / average_amount
+        
     # Rule 1: Check transaction amount
     if amount > 10000:
         risk_score += 40
@@ -52,7 +66,8 @@ def analyze_transaction(amount, sender_id, receiver_id, connection):
         amount,
         now.hour,
         transaction_count,
-        new_recipient
+        new_recipient,
+        amount_ratio
     )
 
     if ml_result["is_anomaly"]:
@@ -63,6 +78,7 @@ def analyze_transaction(amount, sender_id, receiver_id, connection):
     risk_score = min(risk_score, 100)
 
     # Determine final risk level
+       
     if risk_score >= 60:
         risk_level = "High"
         action = "FLAG_FOR_REVIEW"
@@ -80,5 +96,13 @@ def analyze_transaction(amount, sender_id, receiver_id, connection):
         "risk_level": risk_level,
         "action": action,
         "reasons": reasons,
+
+        "amount_analysis": {
+            "transaction_amount": amount,
+            "average_amount": round(float(average_amount), 2)
+                if average_amount is not None else 0,
+            "amount_ratio": round(float(amount_ratio), 2)
+        },
+
         "ml_analysis": ml_result
     }
