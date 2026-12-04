@@ -7,6 +7,7 @@ function NetworkAnalysis() {
     total_accounts: 0,
     total_connections: 0,
     suspicious_accounts: [],
+    suspicious_distribution_accounts: [],
     suspicious_cycles: [],
   });
 
@@ -82,6 +83,30 @@ function NetworkAnalysis() {
               </span>
             </div>
           ))
+        )}
+      </section>
+
+      <section className="panel">
+        <h2>Suspicious Distribution Accounts</h2>
+        <p>Accounts sending money to multiple different accounts</p>
+
+        {network.suspicious_distribution_accounts.length === 0 ? (
+          <p>No suspicious distribution accounts detected.</p>
+        ) : (
+          network.suspicious_distribution_accounts.map(
+            (account: any, index: number) => (
+              <div className="transaction" key={index}>
+                <div>
+                  <strong>{account.account}</strong>
+                  <small>{account.reason}</small>
+                </div>
+
+                <span className="risk high">
+                  {account.outgoing_connections} Connections
+                </span>
+              </div>
+            ),
+          )
         )}
       </section>
 
