@@ -3,9 +3,10 @@ import joblib
 import numpy as np
 from pathlib import Path
 
-MODEL_PATH = Path(__file__).resolve().parent / "isolation_forest.pkl"
+MODEL_PATH = Path(__file__).resolve().parent / "isolation_forest_scaled.pkl"
 
 model = joblib.load(MODEL_PATH)
+print("Loaded ML model:", MODEL_PATH.name)
 
 
 def detect_anomaly(amount, hour, transactions_last_5m, new_recipient):

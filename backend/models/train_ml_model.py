@@ -11,7 +11,20 @@ from sklearn.preprocessing import StandardScaler
 rng = np.random.default_rng(42)
 
 amounts = rng.lognormal(mean=7, sigma=0.8, size=1000)
-hours = rng.integers(6, 23, size=1000)
+hour_weights = np.array([
+    1, 1, 1, 1, 1, 2,
+    4, 7, 9, 10, 10, 10,
+    10, 10, 10, 10, 9, 8,
+    7, 6, 5, 4, 3, 2
+])
+
+hour_probabilities = hour_weights / hour_weights.sum()
+
+hours = rng.choice(
+    np.arange(24),
+    size=1000,
+    p=hour_probabilities
+)
 transactions_last_5m = rng.poisson(0.5, size=1000)
 new_recipient = rng.choice(
     [0, 1], size=1000, p=[0.85, 0.15]
