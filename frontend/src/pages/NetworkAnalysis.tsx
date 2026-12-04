@@ -9,6 +9,7 @@ function NetworkAnalysis() {
     suspicious_accounts: [],
     suspicious_distribution_accounts: [],
     suspicious_cycles: [],
+    multi_hop_flows: [],
   });
 
   const [transactions, setTransactions] = useState<any[]>([]);
@@ -125,6 +126,26 @@ function NetworkAnalysis() {
               </div>
 
               <span className="risk high">Suspicious</span>
+            </div>
+          ))
+        )}
+      </section>
+      <section className="panel">
+        <h2>Multi-Hop Transaction Flows</h2>
+        <p>Sequential transfers through multiple accounts within 24 hours</p>
+
+        {network.multi_hop_flows.length === 0 ? (
+          <p>No multi-hop transaction flows detected.</p>
+        ) : (
+          network.multi_hop_flows.map((flow: any, index: number) => (
+            <div className="transaction" key={index}>
+              <div>
+                <strong>Flow {index + 1}</strong>
+                <small>{flow.account_path.join(" → ")}</small>
+                <small>{flow.reason}</small>
+              </div>
+
+              <span className="risk high">{flow.hops} Hops</span>
             </div>
           ))
         )}
